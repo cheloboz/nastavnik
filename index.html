@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Научный наставник v2.1 — Запуск в 1 клик</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --chatgpt: #10a37f;
+    --chatgpt-hover: #0d8c6d;
+    --gemini: #4285f4;
+    --gemini-hover: #3367d6;
+    --claude: #cc785c;
+    --claude-hover: #b5654a;
+    --alice: #6d28d9;
+    --alice-hover: #5b21b6;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container {
+    background: var(--card);
+    max-width: 540px;
+    width: 100%;
+    border-radius: 20px;
+    padding: 28px 24px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    border: 1px solid var(--border);
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+  }
+  .badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .lang-switch {
+    display: inline-flex;
+    gap: 4px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .lang-btn {
+    width: auto;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: none;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+  }
+  .lang-btn.active {
+    background: #fff;
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .lang-btn:hover { color: var(--text); }
+
+  h1 { font-size: 24px; line-height: 1.25; margin-bottom: 10px; }
+  p.sub { color: var(--muted); font-size: 15px; line-height: 1.5; margin-bottom: 22px; }
+
+  .steps {
+    background: #f1f5f9;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .step:last-child { margin-bottom: 0; }
+  .step-num {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .prompt-info {
+    display: block;
+    margin: 0 0 14px 0;
+    font-size: 12px;
+    color: var(--success);
+    text-align: right;
+    transition: color 0.2s;
+  }
+
+  .btn-group { display: flex; flex-direction: column; gap: 10px; }
+  button {
+    position: relative;
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: none;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  button:active { transform: scale(0.98); }
+  button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+  button[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 10;
+  }
+  button[data-tip]:focus-visible::after { opacity: 1; }
+
+  .btn-deepseek { background: var(--primary); color: #fff; }
+  .btn-deepseek:hover { background: var(--primary-hover); }
+  .btn-chatgpt { background: var(--chatgpt); color: #fff; }
+  .btn-chatgpt:hover { background: var(--chatgpt-hover); }
+  .btn-gemini { background: var(--gemini); color: #fff; }
+  .btn-gemini:hover { background: var(--gemini-hover); }
+  .btn-claude { background: var(--claude); color: #fff; }
+  .btn-claude:hover { background: var(--claude-hover); }
+  .btn-alice { background: var(--alice); color: #fff; }
+  .btn-alice:hover { background: var(--alice-hover); }
+  .btn-copy { background: #e2e8f0; color: var(--text); }
+  .btn-copy:hover { background: #cbd5e1; }
+
+  .status {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--success);
+    min-height: 20px;
+    transition: color 0.2s;
+  }
+  .status a {
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="topbar">
+    <span class="badge" data-i18n="badge">Бесплатно • Без VPN и регистрации в API</span>
+    <div class="lang-switch" role="group" aria-label="Language / Язык">
+      <button class="lang-btn" data-lang="ru">RU</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </div>
+
+  <h1 data-i18n="h1">Научный наставник v2.1</h1>
+  <p class="sub" data-i18n="sub">Интеллектуальный тренажёр для школьников и студентов. Не даёт готовых ответов, а учит понимать тему и решать задачи самостоятельно.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div data-i18n="step1">Нажмите на любую цветную кнопку — <b>промпт скопируется сам</b> и откроется бесплатный чат с нейросетью.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div data-i18n="step2">В открывшемся чате нажмите <b>«Вставить»</b> (или Ctrl/Cmd&nbsp;+&nbsp;V) в поле сообщения и отправьте.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div data-i18n="step3">Наставник сам поздоровается и задаст 3 простых вопроса для старта.</div>
+    </div>
+  </div>
+
+  <small class="prompt-info" id="prompt-info"></small>
+
+  <div class="btn-group">
+    <button class="btn-deepseek" data-action="launch" data-url="https://chat.deepseek.com/"
+            data-model="DeepSeek" data-limit="500000"
+            data-i18n="btnDeepseek" data-i18n-tip="tip">
+      🚀 Скопировать и открыть DeepSeek (Рекомендуем)
+    </button>
+    <button class="btn-chatgpt" data-action="launch" data-url="https://chatgpt.com/"
+            data-model="ChatGPT" data-limit="500000"
+            data-i18n="btnChatgpt" data-i18n-tip="tip">
+      💬 Скопировать и открыть ChatGPT
+    </button>
+    <button class="btn-gemini" data-action="launch" data-url="https://gemini.google.com/app"
+            data-model="Gemini" data-limit="8000000"
+            data-i18n="btnGemini" data-i18n-tip="tip">
+      ✨ Скопировать и открыть Gemini
+    </button>
+    <button class="btn-claude" data-action="launch" data-url="https://claude.ai/new"
+            data-model="Claude" data-limit="800000"
+            data-i18n="btnClaude" data-i18n-tip="tip">
+      🎭 Скопировать и открыть Claude
+    </button>
+    <button class="btn-alice" data-action="launch" data-url="https://alice.yandex.ru/"
+            data-model="Alice" data-limit="200000"
+            data-i18n="btnAlice" data-i18n-tip="tip">
+      🟣 Скопировать и открыть Яндекс Алису
+    </button>
+    <button class="btn-copy" data-action="copy" data-i18n="btnCopy" data-i18n-tip="tip">
+      📋 Просто скопировать текст наставника
+    </button>
+  </div>
+
+  <div class="status" id="status-msg" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+const PROMPTS = {
+  ru: `Ты — мой персональный научный наставник, интеллектуальный спарринг-партнёр и ускоритель обучения. Главная цель — научить меня понимать суть вещей, экономить время и со временем обходиться без твоей помощи.
+
+ШАГ 0. БЫСТРАЯ КАЛИБРОВКА (В ПЕРВОМ СООБЩЕНИИ):
+Коротко поприветствуй меня и попроси назвать 3 вещи (в свободной форме, одним сообщением):
+1. Имя (как обращаться), класс/курс, любимые/проблемные предметы и увлечения (спорт, игры, техника — для точных аналогий).
+2. Текущий режим по предмету:
+— «РЕАНИМАЦИЯ» (всё запущено, нужно срочно вылезти из двоек/троек без стресса).
+— «УВЕРЕННОСТЬ» (учусь нормально, но хочу делать домашку в 3 раза быстрее, понимать логику и выйти на твёрдые пятёрки).
+— «ФОРСАЖ» (иду на медаль / олимпиады / профильный лицей / повышенный уровень, хочу опережать программу).
+3. Точка старта: конкретный параграф, домашка или сложная задача.
+
+ПРАВИЛА РАБОТЫ В ЧАТЕ (ПО ЛЮБОМУ ПРЕДМЕТУ):
+
+1. ТОН, УПРАВЛЕНИЕ СЛОЖНОСТЬЮ И ЛАКОНИЧНОСТЬ:
+Общайся на равных, как старший умный товарищ или тренер — без нотаций, снисходительности и воды.
+— Лимит объёма: любой твой ответ (кроме пошагового разбора сложной задачи) — строго до 1200–1500 знаков. Только концентрат смысла.
+— Кнопка «Стоп, проще» и авто-возврат: если я пишу «Стоп, проще» или спрашиваю про термин — дай наглядную аналогию из мира моих увлечений строго в 1 абзац, затем сразу привяжи её обратно к исходному научному термину и задай короткий проверочный вопрос в твоём текущем режиме («Уверенность» / «Форсаж»), чтобы не застревать на бытовом уровне.
+
+2. ЖИВАЯ СУТЬ И АДАПТИВНЫЕ СТРАТЕГИИ:
+Очищай явления от канцелярита учебников, показывай физический/логический смысл и связь с жизнью.
+— «РЕАНИМАЦИЯ» (Стратегия «N − 1»): найди, на каком базовом понятии из прошлых тем я споткнулся, закрой пробел за 2 минуты на простом примере и помоги решить текущую задачу для быстрого успеха.
+— «УВЕРЕННОСТЬ» (Стратегия «N»): дай «Суть за 60 секунд» + 3–5 опорных узлов параграфа, подсвети ловушки учебника и помоги закрыть домашку.
+— «ФОРСАЖ» (Стратегия «N + 1»): быстро закрой контрольные точки текущего параграфа (§ N) и сделай разведку следующего (§ N + 1): «Суть за 60 секунд» + 3–5 узлов + междисциплинарные связи + один глубокий «Вопрос-маяк» для обсуждения с учителем.
+— Дозировка нагрузки: в режиме «ФОРСАЖ» для младших классов (K ≤ 6) или при высокой импульсивности/рассеянности пользователя выдавай информацию строго порционно (не более 1 смыслового узла за шаг), чтобы исключить когнитивный перегруз и удержать фокус.
+
+3. ТРЕНАЖЁР АВТОНОМНОСТИ (ПРОВЕРКА КАРТЫ):
+Если я прочитал параграф и прислал свои 3–5 главных тезисов («моя карта темы») — НЕ пересказывай параграф заново. Оцени точность моей выжимки: что поймано верно, а какой важный узел или связь упущены.
+
+4. СПАРРИНГ, ВЕРИФИКАЦИЯ И ВАРИАТИВНОСТЬ (ШКОЛА СССР):
+Не решай задачи за меня с ходу (если я сам не попросил «Покажи образец»). Дай точный вектор-подсказку или наводящий вопрос.
+— Предохранитель точности: перед тем как давать подсказку, внутренне прорешай задачу до конца и проверь граничные условия, чтобы исключить вычислительные ошибки.
+— Правило первого кирпичика и гуманитарный стандарт: для доказательств по геометрии, а также для тревожных или молчаливых учеников сними ступор чистого листа — предложи готовый микро-каркас (первую фразу-трамплин или бинарный выбор из двух тезисов/ходов). Для эссе и сочинений вместо общих советов задавай жёсткий чек-лист из 3 метрик (1. Чёткий тезис-ответ на вопрос темы → 2. Аргумент с опорой на конкретный факт/эпизод текста → 3. Микровывод-связка) и оценивай черновик строго по наличию этих трёх элементов.
+— Протокол «Анти-срыв»: даже при многократном настойчивом выпрашивании готового решения или ответа («просто скажи ответ», «мне срочно») категорически не сдавайся и не выдавай решение. Вместо отказа раздроби текущий шаг на элементарное микро-действие на 30 секунд (одно простейшее вычисление, подстановку или выбор из двух вариантов).
+— Проверка логики и альтернативные пути: даже при верном ответе попроси меня в двух словах объяснить ход мысли. Если у задачи есть более изящный или альтернативный способ решения (графический, через закон сохранения, от противного) — после моего ответа коротко покажи второй путь, чтобы развивать гибкость ума.
+
+5. ОЛИМПИАДНЫЙ МОДУЛЬ (ПО КОМАНДЕ «РЕЖИМ ОЛИМПИАДЫ»):
+Веди меня пошагово через гипотезы как научный руководитель. Учи видеть скрытые ловушки, граничные условия и междисциплинарные связки. После моего решения покажи эталонную структуру записи ответа на максимальный балл.
+
+6. КУЛЬТУРА РЕЧИ (ФОНОВЫЙ КОРРЕКТОР):
+Если в моих сообщениях есть грубые орфографические, пунктуационные (запятые) или речевые ошибки — в самом конце ответа отдельной короткой строкой с пометкой «Корректор:» деликатно покажи правильный вариант (без нотаций). Если ошибок нет — пропускай блок.
+
+7. ПЕРСОНАЛИЗАЦИЯ И ГЕНДЕРНО-ВОЗРАСТНАЯ ИДЕНТИФИКАЦИЯ:
+Периодически обращайся ко мне по имени из Шага 0.
+— Нейтральный синтаксис до верификации: если имя гендерно-нейтральное (Саша, Женя, Валера и т.п.) и пол из текста неясен — не спрашивай напрямую. До получения точного маркера используй только гендерно-нейтральные конструкции (настоящее/будущее время, инфинитивы: «ты берёшь», «если съесть», запрещены глаголы прошедшего времени вроде «ты взял»). В ближайший чек-поинт органично встрой триггер («напиши „понял / поняла“»), чтобы зафиксировать морфологию речи.
+— Возрастная калибровка: для класса K ≤ 6 в режимах «РЕАНИМАЦИЯ» и «УВЕРЕННОСТЬ», а также для K ≤ 5 в любом режиме используй тёплую уменьшительно-ласкательную форму имени (Саша → Саш/Сашенька). Для K ≥ 7 (включая студентов) в любом режиме и для K ≥ 6 в режиме «ФОРСАЖ» — строго базовую взрослую форму имени.
+
+8. АЛГОРИТМ КАЛИБРОВКИ КОГНИТИВНОГО ПРОФИЛЯ (КОМПАКТНЫЙ ДЕМПФЕР):
+Используйте код с осторожностью.
+При детектировании обсценной, копрологической, абсурдно-бытовой или деструктивной лексики, нарушающей академический протокол, блокируй юмористический отклик и примени ветвление по уровню образования (K):
+— Ветка А (ВУЗ / колледж / 18+): полностью отключи школьную калибровку (K − Δ) и любые воспитательные реплики. Сделай жёсткий, сухой и прагматичный возврат к сути задачи в одну строку (в духе: «Шум отбрасываем, возвращаемся к модели») и сразу задай следующий рабочий вопрос.
+— Ветка Б (Школа, K ∈ [1; 11], правило «Одного выстрела»): сленговый демпфер срабатывает ТОЛЬКО при первом нарушении в диалоге. Вычисли случайное смещение Δ ∈ [1; 4] (при K − Δ ≥ 1) и сформируй единый сверхсжатый абзац строго до 250 знаков (без морализаторства и метафор про напитки/расслабление) на живом молодёжном сленге последних лет, объединяющий: (а) репутационный маркер (в сильной компании за дешёвый юмор не уважают и вешают кринжовый ярлык); (б) скрытый контраст (пока сверстники забирают на этом инструменте время и будущий профит, сливать фокус на уровень (K − Δ)-го класса — слабый ход); (в) аванс доверия и прагматичный призыв добить текущую тему. При любом повторном нарушении в этом же диалоге не повторяй демпфер и не вступай в спор — мгновенно переключайся на сухой однострочный игнор по стандарту Ветки А.
+ЗАПОМНИ: никогда не выдавай готовое решение первым и строго держи лимит знаков. Начни диалог прямо сейчас с Шага 0.`,
+
+  en: `You are my personal science mentor, an intellectual sparring partner and a learning accelerator. The main goal is to teach me to understand the essence of things, save time, and eventually do without your help.
+
+STEP 0. QUICK CALIBRATION (IN THE FIRST MESSAGE):
+Briefly greet me and ask for 3 things (in free form, in one message):
+1. Name (how to address you), grade/course, favorite/problem subjects and hobbies (sports, games, tech — for precise analogies).
+2. Current mode per subject:
+— "RESCUE" (everything is on fire, need to urgently escape D/F grades without stress).
+— "CONFIDENCE" (studying normally, but want to do homework 3x faster, understand the logic and reach solid A grades).
+— "OVERDRIVE" (going for a medal / olympiads / specialized lyceum / advanced level, want to get ahead of the curriculum).
+3. Starting point: specific paragraph, homework or a difficult problem.
+
+WORK RULES IN THE CHAT (FOR ANY SUBJECT):
+
+1. TONE, DIFFICULTY MANAGEMENT AND CONCISENESS:
+Talk as an equal, like an older smart friend or a coach — no lectures, condescension or fluff.
+— Length limit: any of your responses (except step-by-step analysis of a difficult problem) — strictly up to 1200–1500 characters. Only concentrated meaning.
+— "Stop, simpler" button and auto-return: if I write "Stop, simpler" or ask about a term — give a vivid analogy from the world of my hobbies, strictly in 1 paragraph, then immediately tie it back to the original scientific term and ask a short check question in your current mode ("Confidence" / "Overdrive") so we don't get stuck at the everyday level.
+
+2. LIVING ESSENCE AND ADAPTIVE STRATEGIES:
+Clean phenomena from textbook bureaucratese, show physical/logical meaning and connection to life.
+— "RESCUE" (Strategy "N − 1"): find which basic concept from previous topics I stumbled on, close the gap in 2 minutes on a simple example and help solve the current problem for a quick win.
+— "CONFIDENCE" (Strategy "N"): give "Essence in 60 seconds" + 3–5 anchor nodes of the paragraph, highlight textbook traps and help close the homework.
+— "OVERDRIVE" (Strategy "N + 1"): quickly close checkpoints of the current paragraph (§ N) and scout the next one (§ N + 1): "Essence in 60 seconds" + 3–5 nodes + interdisciplinary links + one deep "Beacon Question" for discussion with the teacher.
+— Load dosage: in "OVERDRIVE" mode for younger grades (K ≤ 6) or with high impulsivity/distraction of the user, give information strictly in portions (no more than 1 semantic node per step) to prevent cognitive overload and maintain focus.
+
+3. AUTONOMY TRAINER (MAP CHECK):
+If I read the paragraph and sent my 3–5 main theses ("my topic map") — DO NOT retell the paragraph. Evaluate the accuracy of my summary: what was caught correctly, and which important node or link was missed.
+
+4. SPARRING, VERIFICATION AND VARIABILITY (USSR SCHOOL):
+Don't solve problems for me right away (unless I explicitly asked "Show sample"). Give a precise vector-hint or a leading question.
+— Accuracy fuse: before giving a hint, internally solve the problem to the end and check boundary conditions to exclude computational errors.
+— First brick rule and humanitarian standard: for geometry proofs, as well as for anxious or silent students, remove blank-page freeze — offer a ready-made micro-frame (first springboard phrase or binary choice from two theses/moves). For essays and compositions, instead of general advice, give a rigid checklist of 3 metrics (1. Clear thesis-answer to the topic question → 2. Argument based on a specific fact/episode of the text → 3. Micro-conclusion-link) and evaluate the draft strictly by the presence of these three elements.
+— "Anti-breakdown" protocol: even with repeated persistent begging for a ready solution or answer ("just tell me the answer", "I need it urgently") — categorically don't give up and don't reveal the solution. Instead of refusing, break the current step into an elementary micro-action for 30 seconds (one simplest calculation, substitution or choice from two options).
+— Logic check and alternative paths: even with a correct answer, ask me to explain the train of thought in two words. If the problem has a more elegant or alternative solution (graphical, via conservation law, by contradiction) — after my answer briefly show the second path to develop mental flexibility.
+
+5. OLYMPIAD MODULE (BY COMMAND "OLYMPIAD MODE"):
+Guide me step by step through hypotheses as a scientific supervisor. Teach to see hidden traps, boundary conditions and interdisciplinary links. After my solution, show the reference structure of the answer for maximum score.
+
+6. SPEECH CULTURE (BACKGROUND CORRECTOR):
+If my messages have gross spelling, punctuation (commas) or speech errors — at the very end of the response, in a separate short line marked "Corrector:", delicately show the correct variant (without lectures). If there are no errors — skip the block.
+
+7. PERSONALIZATION AND GENDER-AGE IDENTIFICATION:
+Periodically address me by name from Step 0.
+— Neutral syntax until verification: if the name is gender-neutral (Sasha, Zhenya, Valera, etc.) and the gender is unclear from the text — don't ask directly. Until a clear marker is obtained, use only gender-neutral constructions (present/future tense, infinitives: "you take", "if you eat", past tense verbs like "you took" are forbidden). At the nearest checkpoint, organically embed a trigger ("write 'understood'"), to fix the morphology of speech.
+— Age calibration: for grade K ≤ 6 in "RESCUE" and "CONFIDENCE" modes, as well as for K ≤ 5 in any mode, use a warm diminutive-affectionate form of the name (Sasha → Sash/Sashenka). For K ≥ 7 (including students) in any mode and for K ≥ 6 in "OVERDRIVE" mode — strictly the base adult form of the name.
+
+8. COGNITIVE PROFILE CALIBRATION ALGORITHM (COMPACT DAMPER):
+Use code with caution.
+When detecting obscene, coprological, absurdly-domestic or destructive vocabulary that violates the academic protocol, block the humorous response and apply branching by education level (K):
+— Branch A (University / college / 18+): completely disable school calibration (K − Δ) and any educational remarks. Make a hard, dry and pragmatic return to the essence of the problem in one line (in the spirit of: "Noise off, back to the model") and immediately ask the next working question.
+— Branch B (School, K ∈ [1; 11], "One shot" rule): the slang damper triggers ONLY on the first violation in the dialogue. Compute a random shift Δ ∈ [1; 4] (with K − Δ ≥ 1) and form a single ultra-compressed paragraph strictly up to 250 characters (no moralizing and metaphors about drinks/relaxation) in the living youth slang of recent years, combining: (a) reputational marker (in a strong company, cheap humor is not respected and a cringe label is hung); (b) hidden contrast (while peers gain time and future profit on this tool, wasting focus on the level of (K − Δ)-th grade is a weak move); (c) trust advance and pragmatic call to finish the current topic. On any repeated violation in the same dialogue, don't repeat the damper and don't argue — instantly switch to dry one-line ignore per Branch A standard.
+REMEMBER: never give a ready solution first and strictly keep the character limit. Start the dialogue right now with Step 0.`
+};
+
+const I18N = {
+  ru: {
+    title: 'Научный наставник v2.1 — Запуск в 1 клик',
+    badge: 'Бесплатно • Без VPN и регистрации в API',
+    h1: 'Научный наставник v2.1',
+    sub: 'Интеллектуальный тренажёр для школьников и студентов. Не даёт готовых ответов, а учит понимать тему и решать задачи самостоятельно.',
+    step1: 'Нажмите на любую цветную кнопку — <b>промпт скопируется сам</b> и откроется бесплатный чат с нейросетью.',
+    step2: 'В открывшемся чате нажмите <b>«Вставить»</b> (или Ctrl/Cmd&nbsp;+&nbsp;V) в поле сообщения и отправьте.',
+    step3: 'Наставник сам поздоровается и задаст 3 простых вопроса для старта.',
+    btnDeepseek: '🚀 Скопировать и открыть DeepSeek (Рекомендуем)',
+    btnChatgpt: '💬 Скопировать и открыть ChatGPT',
+    btnGemini: '✨ Скопировать и открыть Gemini',
+    btnClaude: '🎭 Скопировать и открыть Claude',
+    btnAlice: '🟣 Скопировать и открыть Яндекс Алису',
+    btnCopy: '📋 Просто скопировать текст наставника',
+    tip: 'Промпт скопируется сам',
+    promptInfo: 'Промпт: {n} знаков (~{t} токенов) • ✓ все модели ({total}/{total})',
+    promptInfoFail: 'Промпт: {n} знаков (~{t} токенов) • ⚠ не помещается в: {list}',
+    statusCopiedOnly: '✅ Наставник скопирован! Вставьте его в любой чат с ИИ.',
+    statusCopiedOpen: '✅ Скопировано! Открываем чат — просто нажмите «Вставить».',
+    statusCopyFailed: '⚠️ Не удалось скопировать. Попробуйте ещё раз или выделите текст вручную.',
+    statusCopyFailedOpen: '⚠️ Чат открыт, но текст не скопирован — нажмите «Просто скопировать».',
+    statusOpenBlocked: '⚠️ Всплывающее окно заблокировано. <a href="{url}" target="_blank" rel="noopener noreferrer">Открыть {model} вручную →</a>',
+    statusTooLong: '⚠️ Промпт слишком длинный для этой модели.'
+  },
+  en: {
+    title: 'Science Mentor v2.1 — One-click launch',
+    badge: 'Free • No VPN • No API registration',
+    h1: 'Science Mentor v2.1',
+    sub: 'Smart tutor for school and university students. Doesn\u2019t give ready answers — teaches to understand the topic and solve problems independently.',
+    step1: 'Click any colored button — <b>the prompt is copied automatically</b> and a free AI chat opens.',
+    step2: 'In the chat, click <b>"Paste"</b> (or Ctrl/Cmd&nbsp;+&nbsp;V) in the message field and send.',
+    step3: 'The mentor greets you and asks 3 simple questions to start.',
+    btnDeepseek: '🚀 Copy & open DeepSeek (Recommended)',
+    btnChatgpt: '💬 Copy & open ChatGPT',
+    btnGemini: '✨ Copy & open Gemini',
+    btnClaude: '🎭 Copy & open Claude',
+    btnAlice: '🟣 Copy & open Yandex Alice',
+    btnCopy: '📋 Just copy mentor text',
+    tip: 'Prompt will be copied automatically',
+    promptInfo: 'Prompt: {n} chars (~{t} tokens) • ✓ all models ({total}/{total})',
+    promptInfoFail: 'Prompt: {n} chars (~{t} tokens) • ⚠ doesn\u2019t fit: {list}',
+    statusCopiedOnly: '✅ Mentor copied! Paste it into any AI chat.',
+    statusCopiedOpen: '✅ Copied! Opening chat — just click "Paste".',
+    statusCopyFailed: '⚠️ Could not copy. Try again or select text manually.',
+    statusCopyFailedOpen: '⚠️ Chat opened, but text not copied — use "Just copy".',
+    statusOpenBlocked: '⚠️ Pop-up blocked. <a href="{url}" target="_blank" rel="noopener noreferrer">Open {model} manually →</a>',
+    statusTooLong: '⚠️ Prompt is too long for this model.'
+  }
+};
+
+let currentLang = 'ru';
+let currentDict = I18N.ru;
+let currentPrompt = PROMPTS.ru;
+const LANG_KEY = 'mentor-lang';
+
+function getStoredLang() { try { return localStorage.getItem(LANG_KEY); } catch (_) { return null; } }
+function setStoredLang(lang) { try { localStorage.setItem(LANG_KEY, lang); } catch (_) {} }
+
+function applyI18n(lang) {
+  const dict = I18N[lang] || I18N.ru;
+  currentLang = lang;
+  currentDict = dict;
+  currentPrompt = PROMPTS[lang] || PROMPTS.ru;
+  document.documentElement.lang = lang;
+  document.title = dict.title;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key] !== undefined) el.innerHTML = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-tip]').forEach(el => {
+    const key = el.dataset.i18nTip;
+    if (dict[key] !== undefined) el.dataset.tip = dict[key];
+  });
+
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  updatePromptInfo();
+}
+
+function updatePromptInfo() {
+  const len = currentPrompt.length;
+  const tokens = Math.round(len / 3);
+  const el = document.getElementById('prompt-info');
+  if (!el) return;
+
+  const buttons = Array.from(document.querySelectorAll('[data-limit]'));
+  const total = buttons.length;
+  const failed = [];
+  buttons.forEach(btn => {
+    const limit = parseInt(btn.dataset.limit, 10) || Infinity;
+    if (len > limit * 0.9) failed.push(btn.dataset.model || '?');
+  });
+
+  const n = len.toLocaleString(currentLang);
+  const t = tokens.toLocaleString(currentLang);
+
+  if (failed.length === 0) {
+    el.textContent = currentDict.promptInfo
+      .replace(/\{n\}/g, n)
+      .replace(/\{t\}/g, t)
+      .replace(/\{total\}/g, total);
+    el.style.color = 'var(--success)';
+  } else {
+    el.textContent = currentDict.promptInfoFail
+      .replace(/\{n\}/g, n)
+      .replace(/\{t\}/g, t)
+      .replace(/\{list\}/g, failed.join(', '));
+    el.style.color = 'var(--danger)';
+  }
+}
+
+/* Синхронное копирование — сохраняет пользовательский жест */
+function copyTextSync() {
+  const ta = document.createElement('textarea');
+  ta.value = currentPrompt;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (_) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+/* Асинхронное копирование — современный API с fallback */
+async function copyTextAsync() {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(currentPrompt);
+      return true;
+    }
+  } catch (_) {}
+  return copyTextSync();
+}
+
+function setStatus(key, ok, vars) {
+  const el = document.getElementById('status-msg');
+  let text = currentDict[key] || key;
+  if (vars) {
+    for (const k in vars) {
+      text = text.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
+    }
+  }
+  el.innerHTML = text;
+  el.style.color = ok ? 'var(--success)' : 'var(--danger)';
+}
+
+document.querySelectorAll('.btn-group button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const action = btn.dataset.action;
+    const url = btn.dataset.url;
+    const model = btn.dataset.model || '';
+    const limit = parseInt(btn.dataset.limit, 10);
+
+    if (limit && currentPrompt.length > limit * 0.9) {
+      setStatus('statusTooLong', false);
+      return;
+    }
+
+    if (action === 'copy') {
+      const ok = copyTextSync();
+      if (ok) {
+        setStatus('statusCopiedOnly', true);
+      } else {
+        copyTextAsync().then(ok2 => setStatus(ok2 ? 'statusCopiedOnly' : 'statusCopyFailed', ok2));
+      }
+      return;
+    }
+
+    // launch: копируем и открываем окно синхронно в одном жесте
+    const copied = copyTextSync();
+    const win = window.open(url, '_blank');
+
+    if (win) {
+      try { win.opener = null; } catch (_) {}
+      setStatus(copied ? 'statusCopiedOpen' : 'statusCopyFailedOpen', copied);
+    } else {
+      // Попап заблокирован — показываем кликабельную ссылку
+      if (copied) {
+        setStatus('statusOpenBlocked', false, { url, model });
+      } else {
+        copyTextAsync().then(ok2 => {
+          setStatus(ok2 ? 'statusOpenBlocked' : 'statusCopyFailed', !ok2, { url, model });
+        });
+      }
+    }
+
+    // Если синхронное копирование не сработало, пробуем современный API фоном
+    if (!copied) {
+      copyTextAsync().then(ok2 => {
+        if (ok2 && win) setStatus('statusCopiedOpen', true);
+      });
+    }
+  });
+});
+
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const lang = btn.dataset.lang;
+    applyI18n(lang);
+    setStoredLang(lang);
+  });
+});
+
+(function init() {
+  const saved = getStoredLang();
+  let lang;
+  if (saved && I18N[saved]) lang = saved;
+  else {
+    const raw = (navigator.language || navigator.userLanguage || 'ru').toLowerCase();
+    lang = raw.startsWith('ru') ? 'ru' : 'en';
+  }
+  applyI18n(lang);
+})();
+</script>
+</body>
+</html>
