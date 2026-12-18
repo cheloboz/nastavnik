@@ -264,18 +264,17 @@
 
   <div class="status" id="status-msg" role="status" aria-live="polite"></div>
   <details style="margin-top: 20px; text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 18px; font-size: 14px; color: #334155;">
-  <summary style="cursor: pointer; font-weight: 600; color: #0f172a; outline: none;">
-    Какие команды работают внутри чата?
-  </summary>
-  <ul style="margin: 12px 0 0 0; padding-left: 18px; line-height: 1.6;">
-    <li style="margin-bottom: 6px;"><strong>«Стоп, проще»</strong> — если объяснение слишком заумное. Бот переведёт на язык игр, спорта или техники и вернёт в тему.</li>
-    <li style="margin-bottom: 6px;"><strong>«Режим олимпиады»</strong> — включает разбор ловушек, граничных условий и эталонного оформления на максимум баллов.</li>
-    <li style="margin-bottom: 6px;"><strong>«Покажи образец»</strong> — если задача совсем тупиковая и нужен один разобранный пример перед самостоятельной попыткой.</li>
-    <li><strong>«Моя карта темы: [ваши 3–5 тезисов]»</strong> — бот проверит, правильно ли вы поняли параграф, и покажет, что упущено.</li>
-  </ul>
-</details>
+    <summary data-i18n="cmdTitle" style="cursor: pointer; font-weight: 600; color: #0f172a; outline: none;">
+      Какие команды работают внутри чата?
+    </summary>
+    <ul style="margin: 12px 0 0 0; padding-left: 18px; line-height: 1.6;">
+      <li data-i18n="cmd1" style="margin-bottom: 6px;"><strong>«Стоп, проще»</strong> — если объяснение слишком заумное. Бот переведёт на язык игр, спорта или техники и вернёт в тему.</li>
+      <li data-i18n="cmd2" style="margin-bottom: 6px;"><strong>«Режим олимпиады»</strong> — включает разбор ловушек, граничных условий и эталонного оформления на максимум баллов.</li>
+      <li data-i18n="cmd3" style="margin-bottom: 6px;"><strong>«Покажи образец»</strong> — если задача совсем тупиковая и нужен один разобранный пример перед самостоятельной попыткой.</li>
+      <li data-i18n="cmd4"><strong>«Моя карта темы: [ваши 3–5 тезисов]»</strong> — бот проверит, правильно ли вы поняли параграф, и покажет, что упущено.</li>
+    </ul>
+  </details>
 </div>
-
 <script>
 const PROMPTS = {
   ru: `Ты — мой персональный научный наставник, интеллектуальный спарринг-партнёр и ускоритель обучения. Главная цель — научить меня понимать суть вещей, экономить время и со временем обходиться без твоей помощи.
@@ -408,6 +407,11 @@ const I18N = {
     statusCopyFailedOpen: '⚠️ Чат открыт, но текст не скопирован — нажмите «Просто скопировать».',
     statusOpenBlocked: '⚠️ Всплывающее окно заблокировано. <a href="{url}" target="_blank" rel="noopener noreferrer">Открыть {model} вручную →</a>',
     statusTooLong: '⚠️ Промпт слишком длинный для этой модели.'
+    cmdTitle: 'Какие команды работают внутри чата?',
+    cmd1: '<strong>«Стоп, проще»</strong> — если объяснение слишком заумное. Бот переведёт на язык игр, спорта или техники и вернёт в тему.',
+    cmd2: '<strong>«Режим олимпиады»</strong> — включает разбор ловушек, граничных условий и эталонного оформления на максимум баллов.',
+    cmd3: '<strong>«Покажи образец»</strong> — если задача совсем тупиковая и нужен один разобранный пример перед самостоятельной попыткой.',
+    cmd4: '<strong>«Моя карта темы: [ваши 3–5 тезисов]»</strong> — бот проверит, правильно ли вы поняли параграф, и покажет, что упущено.',
   },
   en: {
     title: 'Science Mentor v2.1 — One-click launch',
@@ -432,6 +436,11 @@ const I18N = {
     statusCopyFailedOpen: '⚠️ Chat opened, but text not copied — use "Just copy".',
     statusOpenBlocked: '⚠️ Pop-up blocked. <a href="{url}" target="_blank" rel="noopener noreferrer">Open {model} manually →</a>',
     statusTooLong: '⚠️ Prompt is too long for this model.'
+  cmdTitle: 'What commands work inside the chat?',
+    cmd1: '<strong>"Stop, simpler"</strong> — if the explanation is too complex. The bot will translate it into the language of games, sports, or tech and bring you back on topic.',
+    cmd2: '<strong>"Olympiad mode"</strong> — turns on analysis of hidden traps, boundary conditions, and top-scoring solution formatting.',
+    cmd3: '<strong>"Show an example"</strong> — if a problem feels completely stuck and you need one worked-out sample before trying on your own.',
+    cmd4: '<strong>"My topic map: [your 3–5 key points]"</strong> — the bot will check how well you understood the chapter and point out anything missed.',
   }
 };
 
